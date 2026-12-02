@@ -40,8 +40,9 @@
                show ("dots" one dot per chat | "bars" | "labels" no counts), eyebrow, headline, note
   themes       *items [{ *label, line }]  (3 items, story order), eyebrow (default "In story order"), headline
   deep_dive    *headline, eyebrow (the theme), lines [max 2], moment { date, text }, image { src, alt }
-  words        *words [{ *word, count }], ranked (bool: show rank + counts; ties share a rank),
-               eyebrow (default depends on ranked), expression { *text, when, label, lang }
+  words        *words [{ *word, *count }] (5-8; the page sorts them by count, numbers them and gives ties the same
+               rank), *expression { *text, *when, label, lang }, eyebrow (default "Your most-said words").
+               Always this one layout: ranked list with counts, then the signature expression.
   voice        *traits [{ *trait, *quote, lang }] (2-4), portrait (short paragraph), eyebrow, headline
   changed_mind *before { *quote, date, lang }, *after { *quote, date, lang }, headline, why, eyebrow
   clever       *text (one sentence), paraphrase (bool: shows the "Paraphrase" tag and drops the quotation marks),
@@ -108,7 +109,6 @@
     },
     {
       "type": "words",
-      "ranked": true,
       "words": [
         { "word": "simpler", "count": 212 },
         { "word": "customers", "count": 168 },
@@ -344,9 +344,6 @@ button { font: inherit; color: inherit; }
 .ranked .w { font-family: var(--font-display); font-weight: 600; font-size: calc(30px * var(--fit, 1)); line-height: 1.05; letter-spacing: -.02em; overflow-wrap: anywhere; }
 .ranked li:first-child .w { font-size: calc(46px * var(--fit, 1)); }
 .ranked .ct { font-size: calc(14px * var(--fit, 1)); color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.cloud { display: flex; flex-wrap: wrap; gap: calc(4px * var(--fit, 1)) calc(14px * var(--fit, 1)); }
-.cloud span { font-family: var(--font-display); font-weight: 600; font-size: calc(34px * var(--fit, 1)); line-height: 1.1; letter-spacing: -.02em; }
-.cloud span:nth-child(even) { font-style: italic; font-weight: 400; }
 .typed .c { opacity: 0; }
 .is-active .typed .c { animation: show .06s linear both; animation-delay: calc(var(--d) * 1ms); }
 .caret { display: inline-block; width: 2px; height: .9em; margin-left: 2px; vertical-align: -.08em; background: var(--accent); opacity: 0; }
@@ -791,24 +788,18 @@ button { font: inherit; color: inherit; }
   T.words = {
     pal: "baltic-copper", ground: "dark", focus: [.5, .22], angle: .9, scrimTop: 12, seconds: 10,
     build(c, s, d) {
-      const list = arr(d.words).filter(w => w && has(w.word));
-      const ranked = !!d.ranked;
-      c.append(eyebrow(has(d.eyebrow) ? d.eyebrow : (ranked ? "Your most-said words" : (isIdem ? "Recurring in the chats idem could read" : "Recurring in your chats")), 150));
-      if (ranked) {
-        const ol = h("ol", { class: "ranked" });
-        list.forEach((w, i) => {
-          const rank = 1 + list.filter(o => num(o.count) > num(w.count)).length;
-          ol.append(rv(h("li", {},
-            h("span", { class: "rk" }, rank),
-            h("span", { class: "w" }, w.word),
-            num(w.count) ? h("span", { class: "ct" }, `${fmt(w.count)}×`) : h("span")), 350 + i * 180));
-        });
-        c.append(ol);
-      } else if (list.length) {
-        const cl = h("div", { class: "cloud" });
-        list.forEach((w, i) => cl.append(rv(h("span", {}, w.word), 350 + i * 160)));
-        c.append(cl);
-      }
+      /* One fixed structure: up to 8 words, sorted by count, numbered (ties share a rank), count on the right. */
+      const list = arr(d.words).filter(w => w && has(w.word)).sort((a, b) => num(b.count) - num(a.count)).slice(0, 8);
+      c.append(eyebrow(has(d.eyebrow) ? d.eyebrow : "Your most-said words", 150));
+      const ol = h("ol", { class: "ranked" });
+      list.forEach((w, i) => {
+        const rank = 1 + list.filter(o => num(o.count) > num(w.count)).length;
+        ol.append(rv(h("li", {},
+          h("span", { class: "rk" }, rank),
+          h("span", { class: "w" }, w.word),
+          num(w.count) ? h("span", { class: "ct" }, `${fmt(w.count)}×`) : h("span")), 350 + i * 180));
+      });
+      c.append(ol);
       const ex = d.expression;
       if (ex && has(ex.text)) {
         const t0 = 500 + list.length * 180 + 400;
