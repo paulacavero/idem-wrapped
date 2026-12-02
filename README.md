@@ -18,6 +18,7 @@ The whole deck lives in one JSON block at the top of `idem-wrapped.html` (`<scri
 | `words` | Your most-said words and signature expression |
 | `voice` | How you sound, in your own words |
 | `changed_mind` | One thing you changed your mind about |
+| `clever` | One thing you said that was actually clever, verbatim or labelled as a paraphrase |
 | `card` | A screenshot-ready summary card |
 | `statement`, `quote`, `list` | Open templates for anything extra |
 

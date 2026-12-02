@@ -41,6 +41,9 @@
                eyebrow (default depends on ranked), expression { *text, when, label, lang }
   voice        *traits [{ *trait, *quote, lang }] (2-4), portrait (short paragraph), eyebrow, headline
   changed_mind *before { *quote, date, lang }, *after { *quote, date, lang }, headline, why, eyebrow
+  clever       *text (one sentence), paraphrase (bool: shows the "Paraphrase" tag and drops the quotation marks),
+               highlight (a phrase copied exactly from text, marked in amber), date, label, eyebrow, lang.
+               Only the sentence goes here: its chat reference and original excerpt go in the private evidence note.
   card         themes [labels], expression, stat ("318 chats"), title, subtitle  (always screenshot-ready)
   statement    *headline, eyebrow, body                       (open template: one big line)
   quote        *quote, eyebrow, source, lang                   (open template: one big quote)
@@ -122,6 +125,13 @@
       "before": { "quote": "We don't need anyone in sales until we have 50 customers.", "date": "14 Feb" },
       "after": { "quote": "I should have hired someone to sell in month two.", "date": "22 Sep" },
       "why": "You said it after the second deal slipped for lack of follow-up."
+    },
+    {
+      "type": "clever",
+      "paraphrase": true,
+      "text": "What if I told my AI what I bought every time I went grocery shopping, so it could learn how often I buy each thing and remind me when it’s time to buy it again?",
+      "highlight": "remind me when it’s time to buy it again",
+      "date": "April"
     },
     {
       "type": "card",
@@ -361,6 +371,17 @@ button { font: inherit; color: inherit; }
 @keyframes strike { to { background-size: 100% 2px; } }
 @keyframes fadeink { to { color: var(--ink-2); } }
 
+/* clever: a spark, then the thought itself, word by word */
+.spark { width: calc(46px * var(--fit, 1)); height: auto; flex: none; color: var(--accent); overflow: visible; opacity: 0; transform: scale(.2) rotate(-70deg); transform-origin: 40% 60%; }
+.slide[data-ink="dark"] .spark { color: #7d6337; }
+.is-active .spark { animation: sparkin 1s var(--ease) both; animation-delay: calc(var(--d) * 1ms); }
+.spark .s2 { transform-box: fill-box; transform-origin: center; }
+.is-active .spark .s2 { animation: twinkle 2.6s ease-in-out infinite; animation-delay: calc((var(--d) + 1000) * 1ms); }
+@keyframes sparkin { to { opacity: 1; transform: none; } }
+@keyframes twinkle { 0%, 100% { transform: none; opacity: 1; } 50% { transform: scale(.55) rotate(45deg); opacity: .55; } }
+.tag { align-self: flex-start; font-size: calc(11px * var(--fit, 1)); line-height: 1; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); padding: 6px 10px 5px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--ink) 32%, transparent); text-shadow: none; }
+.thought.plain { font-style: normal; font-variation-settings: "SOFT" 80; }
+
 /* card */
 .slide.card .content { inset: 76px 20px 22px; justify-content: stretch; gap: 14px; }
 .single .slide.card .content { inset: 66px 20px 20px; }
@@ -394,10 +415,10 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .is-active .r, .is-active .wi, .is-active .dot, .is-active .gdots i, .is-active .meter > i,
   .is-active .typed .c, .is-active .bubble, .is-active .bubble .txt, .is-active .bubble .typing,
-  .is-active .mark, .is-active .strike {
+  .is-active .mark, .is-active .strike, .is-active .spark {
     animation-duration: .01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important;
   }
-  .slide.is-active .paint, .is-active .tapcue svg, .is-active .caret, .is-active .bubble .typing i { animation: none; }
+  .slide.is-active .paint, .is-active .tapcue svg, .is-active .caret, .is-active .bubble .typing i, .is-active .spark .s2 { animation: none; }
 }
 </style>
 
@@ -798,6 +819,44 @@ button { font: inherit; color: inherit; }
         c.append(rv(h("p", { class: "q", lang: has(a.lang) ? a.lang : null }, h("span", { class: "mark", "--m": 3800 }, quoted(a.quote))), 3150));
       }
       if (has(d.why)) c.append(rv(h("p", { class: "body muted" }, d.why), 4400));
+    }
+  };
+
+  T.clever = {
+    pal: "slate-linen", ground: "dark", focus: [.62, .16], angle: .7, scrimTop: 14, seconds: 0,
+    build(c, s, d) {
+      const raw = has(d.text) ? String(d.text).trim().replace(/^["“”]+|["“”]+$/g, "") : "";
+      const para = !!d.paraphrase;
+      const shown = para ? raw : quoted(raw);
+      const n = shown.split(/\s+/).length;
+      const spark = svgEl("svg", { class: "spark", viewBox: "0 0 34 30", "aria-hidden": "true" });
+      spark.style.setProperty("--d", 150);
+      spark.append(svgEl("path", { fill: "currentColor", d: "M12 6C13 13 17 17 24 18C17 19 13 23 12 30C11 23 7 19 0 18C7 17 11 13 12 6Z" }),
+        svgEl("path", { class: "s2", fill: "currentColor", d: "M28 0C28.4 3 29.7 4.6 34 5C29.7 5.4 28.4 7 28 10C27.6 7 26.3 5.4 22 5C26.3 4.6 27.6 3 28 0Z" }));
+      c.append(spark);
+      c.append(eyebrow(has(d.eyebrow) ? d.eyebrow : "The cleverest thing you said", 450));
+      const tag = has(d.label) ? d.label : (para ? "Paraphrase" : "");
+      if (has(tag) || has(d.date)) {
+        c.append(rv(h("div", { class: "when", style: "align-items:center" },
+          has(tag) ? h("span", { class: "tag" }, tag) : h("span"),
+          has(d.date) ? h("span", { class: "eyebrow" }, d.date) : null), 650));
+      }
+      const step = n > 28 ? 45 : 60, t0 = 850;
+      const q = h("p", { class: "q thought" + (shown.length > 130 ? "" : " xl") + (para ? " plain" : ""), lang: has(d.lang) ? d.lang : null });
+      const hl = has(d.highlight) ? String(d.highlight).trim() : "";
+      const at = hl ? shown.indexOf(hl) : -1;
+      if (at >= 0) {
+        const pre = shown.slice(0, at), post = shown.slice(at + hl.length);
+        const nPre = pre.trim() ? pre.trim().split(/\s+/).length : 0;
+        const nHl = hl.split(/\s+/).length;
+        q.append(words(pre, t0, step), pre && /\s$/.test(pre) ? " " : "",
+          h("span", { class: "mark", "--m": t0 + n * step + 300 }, words(hl, t0 + nPre * step, step)),
+          post && /^\s/.test(post) ? " " : "", words(post, t0 + (nPre + nHl) * step, step));
+      } else {
+        q.append(words(shown, t0, step));
+      }
+      c.append(q);
+      s.seconds = Math.max(8, (t0 + n * step) / 1000 + 2 + n * .22);
     }
   };
 
