@@ -42,7 +42,8 @@
   voice        *traits [{ *trait, *quote, lang }] (2-4), portrait (short paragraph), eyebrow, headline
   changed_mind *before { *quote, date, lang }, *after { *quote, date, lang }, headline, why, eyebrow
   clever       *text (one sentence), paraphrase (bool: shows the "Paraphrase" tag and drops the quotation marks),
-               highlight (a phrase copied exactly from text, marked in amber), date, label, eyebrow, lang.
+               highlight (a phrase copied exactly from text, marked in amber), date, label, lang,
+               eyebrow (the chip, default "My big idea"), by (default: name; false hides the "— name" line).
                Only the sentence goes here: its chat reference and original excerpt go in the private evidence note.
   card         themes [labels], expression, stat ("318 chats"), title, subtitle  (always screenshot-ready)
   statement    *headline, eyebrow, body                       (open template: one big line)
@@ -380,6 +381,9 @@ button { font: inherit; color: inherit; }
 @keyframes sparkin { to { opacity: 1; transform: none; } }
 @keyframes twinkle { 0%, 100% { transform: none; opacity: 1; } 50% { transform: scale(.55) rotate(45deg); opacity: .55; } }
 .tag { align-self: flex-start; font-size: calc(11px * var(--fit, 1)); line-height: 1; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); padding: 6px 10px 5px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--ink) 32%, transparent); text-shadow: none; }
+.clever-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.idea-chip { display: inline-block; transform: rotate(-2.5deg); background: var(--accent); color: var(--on-accent); font-size: calc(13px * var(--fit, 1)); line-height: 1; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; padding: 8px 11px 7px; border-radius: 3px; text-shadow: none; box-shadow: 0 6px 18px rgba(0, 0, 0, .25); }
+.attr { margin: 0; font-size: calc(19px * var(--fit, 1)); line-height: 1.2; font-weight: 600; letter-spacing: -.01em; }
 .thought.plain { font-style: normal; font-variation-settings: "SOFT" 80; }
 
 /* card */
@@ -833,8 +837,8 @@ button { font: inherit; color: inherit; }
       spark.style.setProperty("--d", 150);
       spark.append(svgEl("path", { fill: "currentColor", d: "M12 6C13 13 17 17 24 18C17 19 13 23 12 30C11 23 7 19 0 18C7 17 11 13 12 6Z" }),
         svgEl("path", { class: "s2", fill: "currentColor", d: "M28 0C28.4 3 29.7 4.6 34 5C29.7 5.4 28.4 7 28 10C27.6 7 26.3 5.4 22 5C26.3 4.6 27.6 3 28 0Z" }));
-      c.append(spark);
-      c.append(eyebrow(has(d.eyebrow) ? d.eyebrow : "The cleverest thing you said", 450));
+      const chip = h("span", { class: "idea-chip" }, has(d.eyebrow) ? d.eyebrow : "My big idea");
+      c.append(h("div", { class: "clever-top" }, spark, rv(h("span", {}, chip), 450)));
       const tag = has(d.label) ? d.label : (para ? "Paraphrase" : "");
       if (has(tag) || has(d.date)) {
         c.append(rv(h("div", { class: "when", style: "align-items:center" },
@@ -856,6 +860,8 @@ button { font: inherit; color: inherit; }
         q.append(words(shown, t0, step));
       }
       c.append(q);
+      const by = d.by === false ? "" : (has(d.by) ? d.by : name);
+      if (has(by)) c.append(rv(h("p", { class: "attr" }, `— ${by}`), t0 + n * step + 500));
       s.seconds = Math.max(8, (t0 + n * step) / 1000 + 2 + n * .22);
     }
   };

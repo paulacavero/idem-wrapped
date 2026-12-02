@@ -41,7 +41,7 @@ Do one shared analysis and produce two slides. Reuse the saved inventory, covera
 
 Find one real before-and-after in my own words, concerning the same decision, preference or belief. Verify both dated quotes and read enough context to rule out brainstorming, a routine wording edit, or a change forced by circumstances. If I said what changed my mind, use it briefly. Otherwise don't invent a reason. Pick a story the other slides haven't already told. Use a short headline, a Before quote, an After quote, and an optional one-line explanation. If no pair qualifies, document that privately and skip this slide. There is no rabbit-hole slide.
 
-## 7. One thing I said that was actually clever
+## 7. My big idea
 
 Find one sentence from my chats that would make a friend think, “I hadn’t thought of it like that.” Reuse the Wrapped chat map, but check the original messages and look beyond the biggest topics.
 
@@ -72,7 +72,7 @@ Build the deck with the idem Wrapped template: https://raw.githubusercontent.com
   | 5a. Most-said words | `words` | `"ranked": true` with counts only when you have full text coverage for that measure. Otherwise use `"ranked": false` and leave out the counts. Put the signature expression in `expression` with a `when` line. |
   | 5b. How I sound | `voice` | A short `portrait`, then 2–4 `traits`, each with one verbatim `quote` (add `lang` if it's not in English). |
   | 6. Changed my mind | `changed_mind` | `before` and `after` quotes, verbatim and dated, plus `why` only if I said it. Leave this slide out if no pair qualifies. |
-  | 7. Actually clever | `clever` | `text` is the one sentence. If it's a paraphrase, add `"paraphrase": true` (the page adds the label and drops the quotation marks). Optionally mark the sharpest phrase with `highlight`, copied exactly from `text`, and add a short `date`. Leave this slide out if nothing clears the bar. |
+  | 7. My big idea | `clever` | `text` is the one sentence. If it's a paraphrase, add `"paraphrase": true` (the page adds the label and drops the quotation marks). Optionally mark the sharpest phrase with `highlight`, copied exactly from `text`, and add a short `date`. Leave this slide out if nothing clears the bar. |
   | 8. One card | `card` | `themes` (the three labels), `expression` and an optional `stat`, such as “318 chats”. |
 
 - Don't add other slides. The `statement`, `quote` and `list` templates are only for extras I ask for.
@@ -84,6 +84,6 @@ Build the deck with the idem Wrapped template: https://raw.githubusercontent.com
 
 ## Build and finish
 
-Deliver the private, phone-first deck in this order: **chat count → visual topic map → three chosen themes → one topic deep dive → recurring words and signature expression → how I sound → what I changed my mind about (if verified) → one thing I said that was actually clever (if one clears the bar) → final card**. Build it from the idem Wrapped template as described above. It already handles visible progress, tap and keyboard navigation, and reduced-motion support. Keep the copy light. Provide the full private topic list and a separate private evidence note. Export a private preview image of the final card if supported. If visual or file tools aren't available, return the verified slide copy and the filled JSON instead, and say what couldn't be built.
+Deliver the private, phone-first deck in this order: **chat count → visual topic map → three chosen themes → one topic deep dive → recurring words and signature expression → how I sound → what I changed my mind about (if verified) → my big idea (if one clears the bar) → final card**. Build it from the idem Wrapped template as described above. It already handles visible progress, tap and keyboard navigation, and reduced-motion support. Keep the copy light. Provide the full private topic list and a separate private evidence note. Export a private preview image of the final card if supported. If visual or file tools aren't available, return the verified slide copy and the filled JSON instead, and say what couldn't be built.
 
 Before delivery, reconcile the counts, verify quotes, dates and attributions, and test the layout and navigation on a small phone viewport. Check every stage in the run index. Deliver the actual files with one short coverage line and any material omission, not just a recap of the work. Keep everything private. Do not send, publish or create a public link without my explicit approval of the exact slides. After that approval, create a separate export: a copy of the template with only the approved slides in `slides` and `"share": true`. Never hide private source material inside the share file, even if it isn't visible on screen.
