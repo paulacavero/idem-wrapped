@@ -50,6 +50,10 @@
   quote        *quote, eyebrow, source, lang                   (open template: one big quote)
   list         *items [{ *label, line }], eyebrow, headline    (open template: short unnumbered list)
 
+  CLOSING SCREEN
+  The page always ends with a fixed idem screen after your last slide ("Want next year's Wrapped to feel 10x more
+  like you?"). It is built in, not part of the JSON: don't add it, edit it or try to remove it.
+
   PALETTES  chiaroscuro, crimson-gold, storm-stone, forest-bronze, midnight-ivory, prussian-ochre,
             blue-hour, sea-mist, slate-linen, indigo-rose, baltic-copper, winter-light
 -->
@@ -386,6 +390,22 @@ button { font: inherit; color: inherit; }
 .attr { margin: 0; font-size: calc(19px * var(--fit, 1)); line-height: 1.2; font-weight: 600; letter-spacing: -.01em; }
 .thought.plain { font-style: normal; font-variation-settings: "SOFT" 80; }
 
+/* outro: the fixed closing screen. Ten amber rings ripple out from one dot: you, ten times over. */
+.echo { position: absolute; left: 50%; top: 30%; width: 0; height: 0; pointer-events: none; }
+.echo::before { content: ""; position: absolute; left: -230px; top: -230px; width: 460px; height: 460px; border-radius: 50%; background: radial-gradient(closest-side, rgba(10, 10, 11, .78), rgba(10, 10, 11, .5) 55%, rgba(10, 10, 11, 0)); }
+.echo i { position: absolute; left: 0; top: 0; width: calc(var(--s) * 1px); height: calc(var(--s) * 1px); margin: calc(var(--s) * -.5px) 0 0 calc(var(--s) * -.5px); border-radius: 50%; border: 2px solid var(--accent); opacity: 0; transform: scale(.2); }
+.is-active .echo i { animation: echo 1.2s var(--ease) both, breathe 4.2s ease-in-out infinite; animation-delay: calc(var(--d) * 1ms), calc((var(--d) + 1200) * 1ms); }
+.echo b { position: absolute; left: -8px; top: -8px; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 24px 4px rgba(187, 159, 110, .55); opacity: 0; transform: scale(0); }
+.is-active .echo b { animation: pop .6s var(--ease) both; animation-delay: .15s; }
+@keyframes echo { to { opacity: var(--o); transform: none; } }
+@keyframes breathe { 0%, 100% { opacity: var(--o); transform: none; } 50% { opacity: calc(var(--o) * .5); transform: scale(1.05); } }
+.ten { color: var(--accent); font-variant-numeric: lining-nums tabular-nums; }
+.outro-actions { display: flex; align-items: center; gap: 20px; flex: none; margin-top: calc(6px * var(--fit, 1)); }
+.cta { display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 24px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 18px; font-weight: 600; text-decoration: none; text-shadow: none; transition: filter .2s, transform .2s var(--ease); }
+.cta:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.cta svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.again { border: 0; background: none; padding: 6px 0; cursor: pointer; font-size: 15px; color: var(--ink-2); text-decoration: underline; text-underline-offset: 4px; }
+
 /* card */
 .slide.card .content { inset: 76px 20px 22px; justify-content: stretch; gap: 14px; }
 .single .slide.card .content { inset: 66px 20px 20px; }
@@ -419,10 +439,11 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .is-active .r, .is-active .wi, .is-active .dot, .is-active .gdots i, .is-active .meter > i,
   .is-active .typed .c, .is-active .bubble, .is-active .bubble .txt, .is-active .bubble .typing,
-  .is-active .mark, .is-active .strike, .is-active .spark {
+  .is-active .mark, .is-active .strike, .is-active .spark, .is-active .echo i, .is-active .echo b {
     animation-duration: .01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important;
   }
   .slide.is-active .paint, .is-active .tapcue svg, .is-active .caret, .is-active .bubble .typing i, .is-active .spark .s2 { animation: none; }
+  .is-active .echo i { animation: echo .01ms both; }
 }
 </style>
 
@@ -624,9 +645,9 @@ button { font: inherit; color: inherit; }
     return out;
   }
   const quoted = t => `“${String(t).replace(/^["“”]+|["“”]+$/g, "")}”`;
-  function counter(to, delay, ms = 1500) {
+  function counter(to, delay, ms = 1500, from = 0) {
     const el = h("span", { class: "count" }, fmt(to));
-    el._to = num(to); el._delay = delay; el._ms = ms;
+    el._to = num(to); el._delay = delay; el._ms = ms; el._from = from;
     return el;
   }
   function runCounters(root) {
@@ -634,11 +655,12 @@ button { font: inherit; color: inherit; }
       cancelAnimationFrame(el._raf);
       if (RM) { el.textContent = fmt(el._to); return; }
       const start = performance.now() + el._delay;
-      el.textContent = fmt(0);
+      const from = el._from || 0;
+      el.textContent = fmt(from);
       const f = now => {
         if (stage.classList.contains("paused") || stage.classList.contains("holding")) { el._raf = requestAnimationFrame(f); return; }
         const t = Math.min(1, Math.max(0, (now - start) / el._ms));
-        el.textContent = fmt(Math.round(el._to * (1 - Math.pow(1 - t, 3))));
+        el.textContent = fmt(Math.round(from + (el._to - from) * (1 - Math.pow(1 - t, 3))));
         if (t < 1) el._raf = requestAnimationFrame(f);
       };
       el._raf = requestAnimationFrame(f);
@@ -897,8 +919,31 @@ button { font: inherit; color: inherit; }
     }
   };
 
+  /* The closing screen: fixed copy, always appended after the person's slides (not in the JSON). */
+  T.outro = {
+    pal: "forest-bronze", ground: "dark", focus: [.9, .06], angle: .4, scrimTop: 34, seconds: 0, fixed: true,
+    build(c, s) {
+      const echo = h("div", { class: "echo", "aria-hidden": "true" });
+      for (let i = 0; i < 10; i++) echo.append(h("i", { "--s": 34 + i * 30, "--o": (0.9 - i * .08).toFixed(2), "--d": 250 + i * 95 }));
+      echo.append(h("b"));
+      s.el.insertBefore(echo, s.content);
+      const head = h("h1", { class: "h1 md" },
+        words("Want next year’s Wrapped to feel", 900, 60), " ",
+        h("span", { class: "wm" }, h("span", { class: "wi", "--d": 900 + 6 * 60 }, h("span", { class: "ten" }, counter(10, 1300, 1300, 1), "x"))), " ",
+        words("more like you?", 900 + 7 * 60, 60));
+      c.append(head);
+      c.append(rv(h("p", { class: "body lg muted" }, "Try idem, the personal agent that learns how you think."), 1900));
+      const arrow = svgEl("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" });
+      arrow.append(svgEl("path", { d: "M5 12h14M13 6l6 6-6 6" }));
+      const again = h("button", { class: "again", type: "button" }, "Watch again");
+      again.addEventListener("click", e => { e.stopPropagation(); go(0); });
+      c.append(rv(h("div", { class: "outro-actions" },
+        h("a", { class: "cta", href: "https://idem.so", target: "_blank", rel: "noopener" }, "idem.so", arrow), again), 2300));
+    }
+  };
+
   T.card = {
-    pal: "chiaroscuro", ground: "dark", focus: [.5, .55], angle: 1.4, scrimTop: 0, dark: .55, card: true, seconds: 0,
+    pal: "chiaroscuro", ground: "dark", focus: [.5, .55], angle: 1.4, scrimTop: 0, dark: .55, card: true, seconds: 10,
     build(c, s, d) {
       const band = h("div", { class: "share-band" });
       s.bandCv = h("canvas", { "aria-hidden": "true" });
@@ -961,7 +1006,7 @@ button { font: inherit; color: inherit; }
   document.getElementById("brandYear").textContent = year ? `Wrapped ${year}` : "Wrapped";
   document.getElementById("sampleChip").hidden = !D.sample;
 
-  const slidesData = arr(D.slides).filter(d => d && T[d.type]);
+  const slidesData = arr(D.slides).filter(d => d && T[d.type] && !T[d.type].fixed).concat([{ type: "outro" }]);
   const slides = slidesData.map((d, i) => {
     const tpl = T[d.type];
     const look = {
@@ -983,7 +1028,7 @@ button { font: inherit; color: inherit; }
     const s = { tpl, d, look, el, cv, content, index: i, seconds: tpl.seconds };
     tpl.build(content, s, d);
     if (num(d.seconds) > 0) s.seconds = num(d.seconds);
-    else if (!tpl.card && s.seconds) s.seconds = Math.min(16, s.seconds + Math.max(0, textOf(d) - 220) / 40);
+    else if (!tpl.card && !tpl.fixed && s.seconds) s.seconds = Math.min(16, s.seconds + Math.max(0, textOf(d) - 220) / 40);
     slidesEl.append(el);
     const bar = h("div", { class: "bar" }, h("i"));
     barsEl.append(bar);
@@ -1069,13 +1114,13 @@ button { font: inherit; color: inherit; }
   /* tap the left third to go back, anywhere else to go forward; press and hold to pause */
   let holdTimer = 0, downX = 0;
   stage.addEventListener("pointerdown", e => {
-    if (e.target.closest("button, textarea") || slides.length <= 1) return;
+    if (e.target.closest("a, button, textarea") || slides.length <= 1) return;
     downX = e.clientX;
     holdTimer = setTimeout(() => { holding = true; stage.classList.add("holding"); }, 230);
   });
   const endHold = () => { clearTimeout(holdTimer); if (holding) { holding = false; stage.classList.remove("holding"); return true; } return false; };
   stage.addEventListener("pointerup", e => {
-    if (e.target.closest("button, textarea") || slides.length <= 1) return;
+    if (e.target.closest("a, button, textarea") || slides.length <= 1) return;
     if (endHold()) return;
     const r = stage.getBoundingClientRect();
     if (downX - r.left < r.width * .3) go(cur - 1); else go(cur + 1);

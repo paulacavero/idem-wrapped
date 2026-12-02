@@ -59,7 +59,6 @@ Make a standalone, screenshot-ready card from the same three themes and the same
 
 Build the deck with the idem Wrapped template: https://raw.githubusercontent.com/paulacavero/idem-wrapped/main/idem-wrapped.html
 
-- For a version without idem branding, use the riso template instead: https://raw.githubusercontent.com/paulacavero/idem-wrapped/main/wrapped-riso.html. It takes the same JSON and slide types, so everything below applies to both.
 - Copy the template file unchanged and read the guide in the comment at its top. Fill in only the JSON inside `<script id="wrapped-data">`. Don't edit the HTML, CSS or JavaScript, and don't rebuild the design yourself.
 - Set `name`, `year` and `range` from the run index. Delete the `sample` field or set it to `false`.
 - Map the stages to slide types, in this order:
@@ -77,6 +76,7 @@ Build the deck with the idem Wrapped template: https://raw.githubusercontent.com
   | 8. One card | `card` | `themes` (the three labels), `expression` and an optional `stat`, such as “318 chats”. |
 
 - Don't add other slides. The `statement`, `quote` and `list` templates are only for extras I ask for.
+- The template always ends with a fixed idem closing screen after the card. It isn't part of the JSON, so don't add, edit or remove it. It also appears in share exports.
 - Quotes stay verbatim and in their original language. Write all other copy in second person, short and plain. If text on a slide shrinks noticeably, shorten the copy instead of accepting small type.
 - The HTML holds slide copy only. Never put evidence, chat IDs, transcripts, run notes or unused quotes in it, not even in fields the page doesn't show. The private topic list and the evidence note are separate files.
 - Test the filled page at a small phone size, about 375 × 812. Step through every slide with taps and with the arrow keys, and check one slide with reduced motion turned on.
@@ -85,6 +85,6 @@ Build the deck with the idem Wrapped template: https://raw.githubusercontent.com
 
 ## Build and finish
 
-Deliver the private, phone-first deck in this order: **chat count → visual topic map → three chosen themes → one topic deep dive → recurring words and signature expression → how I sound → what I changed my mind about (if verified) → my big idea (if one clears the bar) → final card**. Build it from the idem Wrapped template as described above. It already handles visible progress, tap and keyboard navigation, and reduced-motion support. Keep the copy light. Provide the full private topic list and a separate private evidence note. Export a private preview image of the final card if supported. If visual or file tools aren't available, return the verified slide copy and the filled JSON instead, and say what couldn't be built.
+Deliver the private, phone-first deck in this order: **chat count → visual topic map → three chosen themes → one topic deep dive → recurring words and signature expression → how I sound → what I changed my mind about (if verified) → my big idea (if one clears the bar) → final card**, followed by the template's built-in idem closing screen. Build it from the idem Wrapped template as described above. It already handles visible progress, tap and keyboard navigation, and reduced-motion support. Keep the copy light. Provide the full private topic list and a separate private evidence note. Export a private preview image of the final card if supported. If visual or file tools aren't available, return the verified slide copy and the filled JSON instead, and say what couldn't be built.
 
 Before delivery, reconcile the counts, verify quotes, dates and attributions, and test the layout and navigation on a small phone viewport. Check every stage in the run index. Deliver the actual files with one short coverage line and any material omission, not just a recap of the work. Keep everything private. Do not send, publish or create a public link without my explicit approval of the exact slides. After that approval, create a separate export: a copy of the template with only the approved slides in `slides` and `"share": true`. Never hide private source material inside the share file, even if it isn't visible on screen.
