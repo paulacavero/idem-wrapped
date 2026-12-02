@@ -14,7 +14,7 @@ Use only my conversation history and any chat export I supplied as evidence. No 
 
 Count each distinct conversation once if I personally sent a message or voice note within the range, including older or archived chats and chats whose full transcripts you cannot read. Scheduled runs count only if I actually replied in range. Exclude automated runs without my input, synthetic/system turns, meetings and other people's chats. Use an authoritative account total if it matches these rules. Otherwise verify participation and dates from the full paginated inventory using sender and timestamp metadata. Open individual chats when metadata isn't enough. Last-updated dates alone are not proof.
 
-Show my name, the year and the explicit date range. Make the total chats I had the big number, never the number of transcripts you could read. If you can verify only a minimum, write “At least [N] chats” and explain the gap in the private evidence. If you cannot verify either a total or a defensible minimum, mark the cover blocked and do not call the deck finished. Keep transcript coverage separate from the headline.
+Show my name, the year and the explicit date range. Make the total chats I had the big number, never the number of transcripts you could read. If you can verify only a minimum, write “At least [N] chats” and explain the gap in the private evidence. If you cannot verify either a total or a defensible minimum, mark the cover blocked and do not call the deck finished. Keep transcript coverage and any gaps off the slide. They belong in the private evidence note.
 
 ## 2. Map what I talked about
 
@@ -55,7 +55,7 @@ Build the deck with the idem Wrapped template: https://raw.githubusercontent.com
 
   | Stage | Slide type | How to fill it |
   |---|---|---|
-  | 1. My year in chats | `count` | `total` is the verified total. If you could verify only a minimum, add `"at_least": true`. Put transcript coverage in `coverage`, never in `total`. |
+  | 1. My year in chats | `count` | `total` is the verified total. If you could verify only a minimum, add `"at_least": true`. Don't explain coverage or gaps on the slide; they go in the private evidence note. |
   | 2. Topic map | `map` | One group per broad branch, with `count` and 2–3 `examples`. Use `"show": "dots"` only when every classified chat is counted, `"bars"` when the counts are reliable but you don't want one dot per chat, and `"labels"` with no counts when they aren't supported. Mark “Insufficient evidence” with `"muted": true`. Put “classified of total” in `note`. |
   | 3. Three themes | `themes` | Three `items`, each a short `label` and one `line`, in story order. |
   | 4. Deep dive | `deep_dive` | `eyebrow` is the theme. Add a `headline`, up to two `lines` (45 words in total) and an optional dated `moment`. Add an `image` only as a data: URI or a file published next to the page. |
