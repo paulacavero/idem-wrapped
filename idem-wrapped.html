@@ -37,13 +37,17 @@
                eyebrow, label (default "chats with idem", or "chats" without agent "idem"), dots (bool, default true: one dot per chat).
                No coverage or gap notes on this slide: those go in the private evidence note.
   map          *groups [{ *label, count, examples [short labels], muted (bool, for "Insufficient evidence") }],
-               show ("dots" one dot per chat | "bars" | "labels" no counts), eyebrow, headline, note
-  themes       *items [{ *label, line }]  (3 items, story order), eyebrow (default "In story order"), headline
+               show ("dots" one dot per chat | "bars" | "labels" no counts), eyebrow, headline,
+               note (leave empty: no coverage or method notes on slides)
+  themes       *items [{ *label, line }]  (3 items, story order), eyebrow (default "Your year in three"), headline
   deep_dive    *headline, eyebrow (the theme), lines [max 2], moment { date, text }, image { src, alt }
   words        *words [{ *word, *count }] (5-8; the page sorts them by count, numbers them and gives ties the same
                rank), *expression { *text, *when, label, lang }, eyebrow (default "Your most-said words").
                Always this one layout: ranked list with counts, then the signature expression.
-  voice        *traits [{ *trait, *quote, lang }] (2-4), portrait (short paragraph), eyebrow, headline
+  voice        *traits [{ *trait, *quote, lang }] (2-4), portrait (short paragraph), eyebrow, headline,
+               with_agent (one short line on how they work with their agent, written by you to them, e.g. "You think
+               out loud with me, then keep the final call." Shown as your reply bubble; leave it out if unsupported),
+               with_agent_label (default "How you work with idem" / "How you work with your agent")
   changed_mind *before { *quote, date, lang }, *after { *quote, date, lang }, headline, why, eyebrow
   clever       *text (one sentence), paraphrase (bool: shows the "Paraphrase" tag and drops the quotation marks),
                highlight (a phrase copied exactly from text, marked in amber), date, label, lang,
@@ -86,8 +90,7 @@
         { "label": "Learning things", "count": 33, "examples": ["Catalan", "Ceramics"] },
         { "label": "The Lisbon offsite", "count": 19 },
         { "label": "Not enough to go on", "count": 23, "muted": true }
-      ],
-      "note": "Each dot is a chat. 295 of 318 placed."
+      ]
     },
     {
       "type": "themes",
@@ -126,7 +129,8 @@
         { "trait": "You say yes in three words", "quote": "perfect, ship it" },
         { "trait": "You push back with a question", "quote": "hmm, is that actually true?" },
         { "trait": "It gets personal in Catalan", "quote": "ostres, quina il·lusió", "lang": "ca" }
-      ]
+      ],
+      "with_agent": "You think out loud with me first, then hand over the doing and keep the final call."
     },
     {
       "type": "changed_mind",
@@ -362,6 +366,11 @@ button { font: inherit; color: inherit; }
   transform-origin: 100% 100%; transform: scale(0); opacity: 0;
 }
 .bubble .txt { opacity: 0; }
+.say.from-agent { align-items: flex-start; margin-top: calc(4px * var(--fit, 1)); }
+.agent-row { display: flex; align-items: flex-end; gap: 8px; max-width: 92%; }
+.avatar { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; }
+.avatar svg { width: 19px; height: 16px; }
+.bubble.agent { max-width: none; background: #2c2c2e; color: #f4f4f5; transform-origin: 0 100%; }
 .bubble .typing { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 5px; opacity: 0; }
 .bubble .typing i { width: 7px; height: 7px; border-radius: 50%; background: #fff; opacity: .6; }
 .is-active .bubble { animation: pop .45s var(--ease) both; animation-delay: calc(var(--d) * 1ms); }
@@ -757,7 +766,7 @@ button { font: inherit; color: inherit; }
   T.themes = {
     pal: "crimson-gold", ground: "dark", focus: [.72, .18], angle: -1.1, scrimTop: 18, seconds: 9,
     build(c, s, d) {
-      c.append(eyebrow(has(d.eyebrow) ? d.eyebrow : "In story order", 150));
+      c.append(eyebrow(has(d.eyebrow) ? d.eyebrow : "Your year in three", 150));
       if (has(d.headline)) c.append(h("h1", { class: "h1" }, words(d.headline, 250, 60)));
       const ol = h("ol", { class: "items" });
       arr(d.items).filter(x => x && has(x.label)).forEach((x, i) => {
@@ -833,8 +842,21 @@ button { font: inherit; color: inherit; }
             h("span", { class: "typing", "aria-hidden": "true" }, h("i"), h("i"), h("i")),
             h("span", { class: "txt" }, t.quote))));
       });
+      let end = 1300 + traits.length * 1500;
+      if (has(d.with_agent)) {
+        /* How the person works with their agent: a reply from the agent, on the left, with the idem mark as its avatar */
+        const label = has(d.with_agent_label) ? d.with_agent_label : (isIdem ? "How you work with idem" : "How you work with your agent");
+        v.append(h("div", { class: "say from-agent" },
+          eyebrow(label, end - 200),
+          h("div", { class: "agent-row" },
+            rv(h("span", { class: "avatar" }, logoSvg("idem-mark", "-2 -6 488 392", "")), end - 100),
+            h("div", { class: "bubble agent", "--d": end },
+              h("span", { class: "typing", "aria-hidden": "true" }, h("i"), h("i"), h("i")),
+              h("span", { class: "txt" }, d.with_agent)))));
+        end += 1700;
+      }
       c.append(v);
-      s.seconds = (1300 + traits.length * 1500) / 1000 + 4;
+      s.seconds = end / 1000 + 4;
     }
   };
 
