@@ -27,11 +27,14 @@
     (hides the Replay and Copy buttons). With one slide, the page also drops the story controls.
 
   META
-  name, year, range ("1 Jan – 2 Dec 2026"), sample (true only for this example), share (true for a share export)
+  name (shown big on the cover and in every header), year, range ("1 Jan – 2 Dec 2026"),
+  agent ("idem" only when idem itself builds the deck: shows the full idem logo and idem wording.
+         Any other agent leaves it out: the page then shows only the idem mark, with no wordmark),
+  sample (true only for this example), share (true for a share export)
 
   TEMPLATES (type: fields)            * = required
-  count        *total (number), at_least (bool: prints "At least"), title (default "<name>’s <year>"),
-               eyebrow, label (default "chats with idem"), dots (bool, default true: one dot per chat).
+  count        *total (number), at_least (bool: prints "At least"), title (default: name, shown big),
+               eyebrow, label (default "chats with idem", or "chats" without agent "idem"), dots (bool, default true: one dot per chat).
                No coverage or gap notes on this slide: those go in the private evidence note.
   map          *groups [{ *label, count, examples [short labels], muted (bool, for "Insufficient evidence") }],
                show ("dots" one dot per chat | "bars" | "labels" no counts), eyebrow, headline, note
@@ -60,6 +63,7 @@
 <script type="application/json" id="wrapped-data">
 {
   "sample": true,
+  "agent": "idem",
   "share": false,
   "name": "Marta",
   "year": "2026",
@@ -231,6 +235,8 @@ button { font: inherit; color: inherit; }
 .top { position: absolute; z-index: 6; top: 22px; left: 22px; right: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .brand .logo { height: 19px; width: auto; aspect-ratio: 1347 / 381; flex: none; color: var(--ink); }
+.brand .logo.mark-only { height: 21px; aspect-ratio: 488 / 392; }
+.brand small { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .wordmark { font-family: var(--font-display); font-weight: 600; letter-spacing: -.02em; font-variation-settings: "SOFT" 30; }
 .brand .wordmark { font-size: 22px; line-height: 1; }
 .brand small { font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; }
@@ -284,7 +290,7 @@ button { font: inherit; color: inherit; }
 @keyframes show { to { opacity: 1; } }
 
 /* count */
-.cover-title { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: calc(30px * var(--fit, 1)); line-height: 1.05; letter-spacing: -.02em; }
+.cover-name { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: calc(64px * var(--fit, 1)); line-height: .92; letter-spacing: -.035em; text-wrap: balance; overflow-wrap: anywhere; }
 .prefix { font-family: var(--font-display); font-style: italic; font-size: calc(26px * var(--fit, 1)); line-height: 1; margin-bottom: calc(-6px * var(--fit, 1)); }
 .dots { display: grid; gap: calc(4px * var(--fit, 1)); width: 100%; }
 .dot { aspect-ratio: 1; border-radius: 50%; background: var(--accent); opacity: 0; transform: scale(.2); }
@@ -418,6 +424,7 @@ button { font: inherit; color: inherit; }
 .share-band::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(18, 18, 20, 0) 35%, rgba(18, 18, 20, .92)); }
 .share-mark { position: absolute; z-index: 1; left: 18px; right: 18px; bottom: 10px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
 .share-mark .logo { height: 46px; width: auto; aspect-ratio: 1347 / 381; color: var(--ink-light); display: block; }
+.share-mark .logo.mark-only { height: 50px; aspect-ratio: 488 / 392; }
 .share-mark .yr { text-align: right; font-size: 11px; line-height: 1.35; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-light-2); }
 .share-body { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: calc(16px * var(--fit, 1)); padding: 12px 18px 16px; }
 .share-name { font-family: var(--font-display); font-weight: 600; font-size: calc(28px * var(--fit, 1)); line-height: 1.05; letter-spacing: -.015em; }
@@ -465,7 +472,7 @@ button { font: inherit; color: inherit; }
       <div class="bars" id="bars"></div>
       <div class="top">
         <div class="brand">
-          <svg class="logo" viewBox="0 0 1347 381" role="img" aria-label="idem"><use href="#idem-logo"/></svg>
+          <svg class="logo" id="brandLogo" viewBox="0 0 1347 381" role="img" aria-label="idem"><use href="#idem-logo"/></svg>
           <small id="brandYear">Wrapped</small>
           <span class="chip" id="sampleChip" hidden>Sample</span>
         </div>
@@ -500,6 +507,7 @@ button { font: inherit; color: inherit; }
   const name = has(D.name) ? String(D.name) : "";
   const year = has(D.year) ? String(D.year) : "";
   const range = has(D.range) ? String(D.range) : "";
+  const isIdem = String(D.agent || "").trim().toLowerCase() === "idem";
 
   /* ---------- Pigment palettes (idem design system) ---------- */
   const PAL = {
@@ -687,13 +695,13 @@ button { font: inherit; color: inherit; }
     pal: "storm-stone", ground: "dark", focus: [.55, .2], angle: .2, scrimTop: 16, seconds: 8.5,
     build(c, s, d) {
       const total = num(d.total);
-      c.append(eyebrow(has(d.eyebrow) ? d.eyebrow : "idem Wrapped", 150));
-      const title = has(d.title) ? d.title : (name ? `${name}’s ${year}` : year);
-      if (has(title)) c.append(h("h1", { class: "cover-title" }, words(title, 250, 70)));
+      c.append(eyebrow(has(d.eyebrow) ? d.eyebrow : [isIdem ? "idem Wrapped" : "Wrapped", year].filter(Boolean).join(" "), 150));
+      const title = has(d.title) ? d.title : (name || year);
+      if (has(title)) c.append(h("h1", { class: "cover-name" }, words(title, 250, 90)));
       if (range) c.append(rv(h("p", { class: "small", style: "margin-top:-8px" }, range), 500));
       if (d.at_least) c.append(rv(h("div", { class: "prefix" }, has(d.at_least_label) ? d.at_least_label : "At least"), 650));
       c.append(rv(h("div", { class: "big" }, counter(total, 800, 1600)), 700));
-      c.append(rv(h("p", { class: "body lg", style: "margin-top:-6px" }, has(d.label) ? d.label : "chats with idem"), 900));
+      c.append(rv(h("p", { class: "body lg", style: "margin-top:-6px" }, has(d.label) ? d.label : (isIdem ? "chats with idem" : "chats")), 900));
       if (d.dots !== false && total > 0) {
         const per = Math.max(1, Math.ceil(total / 360));
         const n = Math.ceil(total / per);
@@ -785,7 +793,7 @@ button { font: inherit; color: inherit; }
     build(c, s, d) {
       const list = arr(d.words).filter(w => w && has(w.word));
       const ranked = !!d.ranked;
-      c.append(eyebrow(has(d.eyebrow) ? d.eyebrow : (ranked ? "Your most-said words" : "Recurring in the chats idem could read"), 150));
+      c.append(eyebrow(has(d.eyebrow) ? d.eyebrow : (ranked ? "Your most-said words" : (isIdem ? "Recurring in the chats idem could read" : "Recurring in your chats")), 150));
       if (ranked) {
         const ol = h("ol", { class: "ranked" });
         list.forEach((w, i) => {
@@ -959,7 +967,7 @@ button { font: inherit; color: inherit; }
       const band = h("div", { class: "share-band" });
       s.bandCv = h("canvas", { "aria-hidden": "true" });
       band.append(s.bandCv, h("div", { class: "share-mark" },
-        logoSvg("idem-logo", "0 0 1347 381", "logo"),
+        isIdem ? logoSvg("idem-logo", "0 0 1347 381", "logo") : logoSvg("idem-mark", "-2 -6 488 392", "logo mark-only"),
         h("span", { class: "yr" }, "Wrapped", year ? h("br") : null, year)));
       const body = h("div", { class: "share-body" });
       const title = has(d.title) ? d.title : (name ? `${name}’s ${year}` : `My ${year}`);
@@ -992,7 +1000,7 @@ button { font: inherit; color: inherit; }
   };
 
   function copyText(btn, c, title, themes, d) {
-    const L = [`${title} with idem`];
+    const L = [isIdem ? `${title} with idem` : title];
     if (themes.length) L.push("Kept coming back to: " + themes.map((t, i) => `${i + 1}. ${t}`).join("  "));
     if (has(d.expression)) L.push(`My signature expression: ${quoted(d.expression)}`);
     if (has(d.stat)) L.push(d.stat);
@@ -1014,7 +1022,12 @@ button { font: inherit; color: inherit; }
   const live = document.getElementById("live");
   const ambient = document.getElementById("ambient");
   const actx = ambient.getContext("2d");
-  document.getElementById("brandYear").textContent = year ? `Wrapped ${year}` : "Wrapped";
+  document.getElementById("brandYear").textContent = [name ? `${name}’s Wrapped` : "Wrapped", year].filter(Boolean).join(" ");
+  if (!isIdem) {
+    const bl = document.getElementById("brandLogo");
+    bl.setAttribute("viewBox", "-2 -6 488 392"); bl.classList.add("mark-only");
+    bl.firstElementChild.setAttribute("href", "#idem-mark");
+  }
   document.getElementById("sampleChip").hidden = !D.sample;
 
   const slidesData = arr(D.slides).filter(d => d && T[d.type] && !T[d.type].fixed).concat([{ type: "outro" }]);

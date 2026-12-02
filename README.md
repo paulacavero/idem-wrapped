@@ -23,6 +23,8 @@ The whole deck lives in one JSON block at the top of `idem-wrapped.html` (`<scri
 | `statement`, `quote`, `list` | Open templates for anything extra |
 | (built in) | A closing idem screen, always added after the last slide. It isn't in the JSON and can't be removed |
 
+Set `"agent": "idem"` only when idem builds the deck. Without it, the page shows the idem mark (the two figures) instead of the full logo.
+
 The guide in the comment at the top of the file lists every field. Leave out a field and it isn't shown. Add `#card` to the address to open straight on the card.
 
 Raw template link for agents:

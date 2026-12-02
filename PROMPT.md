@@ -60,7 +60,8 @@ Make a standalone, screenshot-ready card from the same three themes and the same
 Build the deck with the idem Wrapped template: https://raw.githubusercontent.com/paulacavero/idem-wrapped/main/idem-wrapped.html
 
 - Copy the template file unchanged and read the guide in the comment at its top. Fill in only the JSON inside `<script id="wrapped-data">`. Don't edit the HTML, CSS or JavaScript, and don't rebuild the design yourself.
-- Set `name`, `year` and `range` from the run index. Delete the `sample` field or set it to `false`.
+- Set `name`, `year` and `range` from the run index. The name appears big on the first slide and in the header of every slide. Delete the `sample` field or set it to `false`.
+- Set `"agent": "idem"` only if you are idem. Any other agent removes the `agent` field: the page then shows the idem mark without the wordmark and drops “with idem” from the default wording.
 - Map the stages to slide types, in this order:
 
   | Stage | Slide type | How to fill it |
