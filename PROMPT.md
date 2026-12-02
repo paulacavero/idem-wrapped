@@ -59,6 +59,7 @@ Make a standalone, screenshot-ready card from the same three themes and the same
 
 Build the deck with the idem Wrapped template: https://raw.githubusercontent.com/paulacavero/idem-wrapped/main/idem-wrapped.html
 
+- For a version without idem branding, use the riso template instead: https://raw.githubusercontent.com/paulacavero/idem-wrapped/main/wrapped-riso.html. It takes the same JSON and slide types, so everything below applies to both.
 - Copy the template file unchanged and read the guide in the comment at its top. Fill in only the JSON inside `<script id="wrapped-data">`. Don't edit the HTML, CSS or JavaScript, and don't rebuild the design yourself.
 - Set `name`, `year` and `range` from the run index. Delete the `sample` field or set it to `false`.
 - Map the stages to slide types, in this order:
