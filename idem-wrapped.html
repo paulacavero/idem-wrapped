@@ -331,20 +331,20 @@ button { font: inherit; color: inherit; }
 .is-active .caret { animation: blink 1s steps(2, jump-none) infinite; animation-delay: calc(var(--d) * 1ms); }
 @keyframes blink { from { opacity: 1; } to { opacity: 0; } }
 
-/* voice: the person's own amber bubbles from the app */
+/* voice: the person's own bubbles, in the app's Azure theme (dark mode) */
 .voice { display: flex; flex-direction: column; gap: calc(14px * var(--fit, 1)); }
 .say { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 .say .eyebrow { align-self: flex-start; }
 .bubble {
   position: relative; max-width: 88%;
-  background: var(--accent); color: var(--on-accent);
+  background: #5d78a1; color: #fff;
   font-size: calc(18px * var(--fit, 1)); line-height: 1.35; text-shadow: none;
   padding: calc(9px * var(--fit, 1)) calc(17px * var(--fit, 1)); border-radius: 22px;
   transform-origin: 100% 100%; transform: scale(0); opacity: 0;
 }
 .bubble .txt { opacity: 0; }
 .bubble .typing { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 5px; opacity: 0; }
-.bubble .typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--on-accent); opacity: .55; }
+.bubble .typing i { width: 7px; height: 7px; border-radius: 50%; background: #fff; opacity: .6; }
 .is-active .bubble { animation: pop .45s var(--ease) both; animation-delay: calc(var(--d) * 1ms); }
 .is-active .bubble .txt { animation: show .3s ease both; animation-delay: calc((var(--d) + 850) * 1ms); }
 .is-active .bubble .typing { animation: typing .85s linear both; animation-delay: calc(var(--d) * 1ms); }
